@@ -78,7 +78,7 @@
       float pointerPull = exp(-distToMouse * 2.0) * 0.24;
       p += (mouseOffset - p) * pointerPull;
 
-      float t = u_time * 0.17 + u_scroll * 0.45;
+      float t = u_time * 0.19 + u_scroll * 1.15;
 
       // Double domain-warping for flowing dev.meta.ai silk ribbons
       vec2 q = vec2(
@@ -166,6 +166,7 @@
   let targetMouseY = 0.5;
   let currentMouseX = 0.5;
   let currentMouseY = 0.5;
+  let lastPointerTime = 0;
   let rafId = null;
   let lightSectionVisible = true;
   const startTime = performance.now();
@@ -181,12 +182,24 @@
     }
   }
 
+  function updatePointer(clientX, clientY) {
+    targetMouseX = clientX / Math.max(window.innerWidth, 1);
+    targetMouseY = 1.0 - clientY / Math.max(window.innerHeight, 1);
+    lastPointerTime = performance.now();
+  }
+
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener(
     "pointermove",
+    (e) => updatePointer(e.clientX, e.clientY),
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchmove",
     (e) => {
-      targetMouseX = e.clientX / Math.max(window.innerWidth, 1);
-      targetMouseY = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+      if (e.touches && e.touches[0]) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
     },
     { passive: true }
   );
@@ -194,6 +207,12 @@
   function renderFrame(now) {
     resize();
     const elapsed = (now - startTime) * 0.001;
+
+    // Gentle autonomous Lissajous drift on handhelds / idle pointers
+    if (!prefersReducedMotion && now - lastPointerTime > 2600) {
+      targetMouseX = 0.5 + Math.sin(elapsed * 0.42) * 0.22;
+      targetMouseY = 0.5 + Math.cos(elapsed * 0.31) * 0.18;
+    }
 
     currentMouseX += (targetMouseX - currentMouseX) * 0.05;
     currentMouseY += (targetMouseY - currentMouseY) * 0.05;

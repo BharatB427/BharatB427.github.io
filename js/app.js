@@ -69,6 +69,10 @@
     const drawer = document.getElementById("mobileDrawer");
     if (!btn || !drawer) return;
 
+    drawer.querySelectorAll(".mobile-link").forEach((link, idx) => {
+      link.style.setProperty("--drawer-delay", `${idx * 42}ms`);
+    });
+
     function setOpen(open) {
       btn.setAttribute("aria-expanded", String(open));
       drawer.setAttribute("aria-hidden", String(!open));
@@ -288,7 +292,12 @@
       step.appendChild(el("span", "pillar-tag", pillar.tag));
       step.appendChild(el("h3", "", pillar.title));
       step.appendChild(el("p", "", pillar.summary));
-      step.addEventListener("click", () => setActivePillar(idx));
+      step.addEventListener("click", () => {
+        setActivePillar(idx);
+        if (window.innerWidth <= 960) {
+          step.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      });
       step.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -301,7 +310,15 @@
         const dotBtn = el("button", `device-dot-btn${idx === 0 ? " is-active" : ""}`);
         dotBtn.type = "button";
         dotBtn.setAttribute("aria-label", `Show pillar ${idx + 1}: ${pillar.title}`);
-        dotBtn.addEventListener("click", () => setActivePillar(idx));
+        dotBtn.addEventListener("click", () => {
+          setActivePillar(idx);
+          if (window.innerWidth <= 960) {
+            const targetStep = stepsContainer.children[idx];
+            if (targetStep) {
+              targetStep.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+          }
+        });
         dotsContainer.appendChild(dotBtn);
       }
     });
@@ -357,22 +374,37 @@
 
     renderVisual(data.pillars[0]);
 
-    // Scroll observer to auto-advance active pillar as user scrolls through steps
+    // Scroll observer: vertical on desktop, horizontal snap container on mobile/tablet
     if ("IntersectionObserver" in window) {
-      const stepObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const idx = Number(entry.target.getAttribute("data-index"));
-              if (!Number.isNaN(idx)) setActivePillar(idx);
-            }
-          });
-        },
-        { rootMargin: "-38% 0px -42% 0px", threshold: 0.1 }
-      );
+      let stepObserver = null;
 
-      stepsContainer.querySelectorAll(".pillar-step").forEach((step) => {
-        stepObserver.observe(step);
+      function bindStepObserver() {
+        if (stepObserver) stepObserver.disconnect();
+        const isHorizontal = window.innerWidth <= 960;
+        stepObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const idx = Number(entry.target.getAttribute("data-index"));
+                if (!Number.isNaN(idx)) setActivePillar(idx);
+              }
+            });
+          },
+          isHorizontal
+            ? { root: stepsContainer, threshold: 0.6 }
+            : { rootMargin: "-38% 0px -42% 0px", threshold: 0.1 }
+        );
+
+        stepsContainer.querySelectorAll(".pillar-step").forEach((step) => {
+          stepObserver.observe(step);
+        });
+      }
+
+      bindStepObserver();
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(bindStepObserver, 180);
       });
     }
   }
@@ -565,6 +597,43 @@
       grid.appendChild(card);
     });
 
+    // Horizontal snap carousel dots & active card scaling on mobile
+    if (data.projects.length > 1 && grid.parentElement) {
+      const dotsWrap = el("div", "carousel-dots");
+      dotsWrap.setAttribute("aria-label", "Project slides");
+      const cards = Array.from(grid.querySelectorAll(".project-card"));
+
+      const dots = cards.map((card, idx) => {
+        if (idx === 0) card.classList.add("is-carousel-active");
+        const dot = el("button", `carousel-dot${idx === 0 ? " is-active" : ""}`);
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Show project ${idx + 1}`);
+        dot.addEventListener("click", () => {
+          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      grid.parentElement.appendChild(dotsWrap);
+
+      if ("IntersectionObserver" in window) {
+        const cardObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const activeIdx = cards.indexOf(entry.target);
+                cards.forEach((c, i) => c.classList.toggle("is-carousel-active", i === activeIdx));
+                dots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
+              }
+            });
+          },
+          { root: grid, threshold: 0.62 }
+        );
+        cards.forEach((c) => cardObserver.observe(c));
+      }
+    }
+
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeModal();
@@ -574,6 +643,55 @@
         closeModal();
       }
     });
+
+    // Swipe-down-to-close gesture on mobile bottom sheet
+    const sheet = document.getElementById("modalSheet");
+    if (sheet) {
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+
+      sheet.addEventListener(
+        "touchstart",
+        (e) => {
+          if (sheet.scrollTop <= 0 && e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+            deltaY = 0;
+            dragging = true;
+            sheet.style.transition = "none";
+          }
+        },
+        { passive: true }
+      );
+
+      sheet.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!dragging) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy > 0) {
+            deltaY = dy;
+            sheet.style.transform = `translateY(${dy}px)`;
+          } else {
+            dragging = false;
+            sheet.style.transition = "";
+            sheet.style.transform = "";
+          }
+        },
+        { passive: true }
+      );
+
+      sheet.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = "";
+        sheet.style.transform = "";
+        if (deltaY > 95) {
+          closeModal();
+        }
+        deltaY = 0;
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -751,8 +869,16 @@
     );
     updateScroll();
 
-    // IntersectionObserver for reveal-up, stat counters, and active nav links
+    // IntersectionObserver for reveal-up, staggered cards, stat counters, and active nav links
     if ("IntersectionObserver" in window) {
+      document
+        .querySelectorAll(".bento-grid, .projects-grid, .vibecoded-grid, .skills-grid")
+        .forEach((group) => {
+          group.querySelectorAll(".reveal-up").forEach((item, idx) => {
+            item.style.setProperty("--stagger", `${Math.min(idx * 65, 260)}ms`);
+          });
+        });
+
       const revealObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -763,12 +889,29 @@
             }
           });
         },
-        { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+        { threshold: 0.06, rootMargin: "0px 0px -12px 0px" }
       );
 
       document.querySelectorAll(".reveal-up").forEach((elNode) => {
         revealObserver.observe(elNode);
       });
+
+      // Touch/handheld scroll-center spotlight glow (since touch screens have no mouse hover)
+      const isTouchLike = window.matchMedia("(hover: none)").matches || window.innerWidth <= 960;
+      if (isTouchLike && !prefersReducedMotion) {
+        const focusObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.classList.toggle("is-in-focus", entry.isIntersecting);
+            });
+          },
+          { rootMargin: "-30% 0px -30% 0px", threshold: 0.18 }
+        );
+
+        document.querySelectorAll(".spotlight-card").forEach((card) => {
+          focusObserver.observe(card);
+        });
+      }
 
       // Active navigation section highlight
       const navLinks = document.querySelectorAll(".nav-link");
