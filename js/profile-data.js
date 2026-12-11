@@ -299,6 +299,49 @@ window.PORTFOLIO_DATA = {
   ],
 
   /**
+   * Brief showcase of vibecoded side projects & AI-assisted builds
+   */
+  vibecoded: {
+    eyebrow: "Vibecoded Labs",
+    heading: "Rapid AI-assisted builds.",
+    subheading: "Quick, high-leverage tools and experiments shipped in brief.",
+    items: [
+      {
+        title: "AgentTollbooth",
+        tag: "AI Agent Oracle",
+        year: "2026",
+        summary:
+          "Token-optimized FastAPI & MCP micro-data suite for AI agents—LLM JSON repair, prompt guardrail scans, and tech-stack fingerprinting.",
+        stack: ["Python", "FastAPI", "MCP"],
+      },
+      {
+        title: "ETF Analyzer",
+        tag: "Market Automation",
+        year: "2026",
+        summary:
+          "Automated daily analyzer scoring 27 major ETFs across momentum, RSI, and moving averages with morning HTML email scorecards.",
+        stack: ["Python", "Multi-Factor", "Automation"],
+      },
+      {
+        title: "Viral Shorts Generator",
+        tag: "Video Pipeline",
+        year: "2026",
+        summary:
+          "Automated short-form video pipeline pairing Gemini scripts, Edge-TTS narration, word-synced subtitles, and YouTube Data API uploads.",
+        stack: ["Python", "Gemini", "Edge-TTS"],
+      },
+      {
+        title: "Apple-Style Portfolio",
+        tag: "Web & WebGL",
+        year: "2026",
+        summary:
+          "Zero-build GitHub Pages portfolio featuring scroll choreography, frosted glass UI, and a custom GLSL liquid silk shader.",
+        stack: ["HTML / CSS", "Vanilla JS", "WebGL"],
+      },
+    ],
+  },
+
+  /**
    * Filterable Skills Matrix — All 29 LinkedIn Skills
    */
   skills: [

@@ -577,6 +577,42 @@
   }
 
   /* ------------------------------------------------------------------------
+     Vibecoded Projects (Brief Compact Cards)
+     ------------------------------------------------------------------------ */
+  function initVibecoded() {
+    const grid = document.getElementById("vibecodedGrid");
+    const eyebrow = document.getElementById("vibecodedEyebrow");
+    const heading = document.getElementById("vibecodedHeading");
+    const subheading = document.getElementById("vibecodedSubheading");
+    if (!grid || !data.vibecoded) return;
+
+    if (eyebrow) eyebrow.textContent = data.vibecoded.eyebrow;
+    if (heading) heading.textContent = data.vibecoded.heading;
+    if (subheading) subheading.textContent = data.vibecoded.subheading;
+
+    grid.replaceChildren();
+    data.vibecoded.items.forEach((item) => {
+      const card = el("article", "vibecoded-card spotlight-card reveal-up");
+
+      const top = el("div", "vibecoded-top");
+      top.appendChild(el("span", "vibecoded-tag", item.tag));
+      top.appendChild(el("span", "vibecoded-year", item.year));
+      card.appendChild(top);
+
+      card.appendChild(el("h3", "vibecoded-title", item.title));
+      card.appendChild(el("p", "vibecoded-summary", item.summary));
+
+      if (Array.isArray(item.stack) && item.stack.length) {
+        const tags = el("div", "tag-row");
+        item.stack.forEach((tech) => tags.appendChild(el("span", "tech-tag", tech)));
+        card.appendChild(tags);
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Filterable Skills Matrix
      ------------------------------------------------------------------------ */
   function initSkills() {
@@ -769,6 +805,7 @@
   initPillars();
   initTimelineTabs();
   initProjects();
+  initVibecoded();
   initSkills();
   initCopyEmail();
   bindSpotlightCards();

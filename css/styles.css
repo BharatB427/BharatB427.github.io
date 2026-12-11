@@ -1381,6 +1381,76 @@ html[data-theme="light"] .project-more {
 }
 
 /* ==========================================================================
+   Vibecoded Projects (Brief Compact Showcase)
+   ========================================================================== */
+.vibecoded-section {
+  border-top: 1px solid var(--surface-border);
+  padding-top: clamp(72px, 9vw, 112px);
+}
+
+.vibecoded-grid {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vibecoded-card {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.35s var(--ease-apple), border-color 0.3s ease;
+}
+
+.vibecoded-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(41, 151, 255, 0.38);
+}
+
+.vibecoded-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vibecoded-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright);
+}
+
+html[data-theme="light"] .vibecoded-tag {
+  color: var(--accent);
+}
+
+.vibecoded-year {
+  font-size: 0.78rem;
+  color: var(--surface-muted);
+}
+
+.vibecoded-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.vibecoded-summary {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--surface-muted);
+  flex: 1;
+}
+
+/* ==========================================================================
    Filterable Skills Matrix
    ========================================================================== */
 .filter-pills {
@@ -1721,6 +1791,10 @@ html[data-theme="light"] .modal-block h4 {
   }
 
   .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vibecoded-grid {
     grid-template-columns: 1fr;
   }
 
