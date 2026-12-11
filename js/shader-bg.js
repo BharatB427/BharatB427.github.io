@@ -1,7 +1,7 @@
 /**
  * GPU WebGL Liquid Silk / Iridescent Mesh Shader Background
  * Inspired by dev.meta.ai fluid ambient gradients.
- * Zero dependencies; falls back gracefully to CSS ambient orbs if WebGL is unavailable.
+ * Renders behind light/white sections while dark sections keep their Space Black background.
  */
 (function () {
   "use strict";
@@ -14,7 +14,6 @@
     canvas.getContext("experimental-webgl", { alpha: false, antialias: false });
 
   if (!gl) {
-    // Keep CSS ambient orbs visible as fallback
     canvas.style.display = "none";
     return;
   }
@@ -37,9 +36,7 @@
     uniform float u_time;
     uniform vec2 u_mouse;
     uniform float u_scroll;
-    uniform float u_light;
 
-    // Hash & 2D smooth value noise
     float hash(vec2 p) {
       p = fract(p * vec2(123.34, 456.21));
       p += dot(p, p + 45.32);
@@ -78,54 +75,39 @@
 
       // Subtle pointer gravity & scroll phase
       float distToMouse = length(p - mouseOffset);
-      float pointerPull = exp(-distToMouse * 2.1) * 0.22;
+      float pointerPull = exp(-distToMouse * 2.0) * 0.24;
       p += (mouseOffset - p) * pointerPull;
 
-      float t = u_time * 0.16 + u_scroll * 0.35;
+      float t = u_time * 0.17 + u_scroll * 0.45;
 
-      // Double domain-warping for flowing Meta-AI / silk wave ribbons
+      // Double domain-warping for flowing dev.meta.ai silk ribbons
       vec2 q = vec2(
-        fbm(p * 1.35 + vec2(0.0, t * 0.6)),
-        fbm(p * 1.35 + vec2(5.2, -t * 0.5))
+        fbm(p * 1.3 + vec2(0.0, t * 0.6)),
+        fbm(p * 1.3 + vec2(5.2, -t * 0.5))
       );
 
       vec2 r = vec2(
-        fbm(p * 1.65 + 2.4 * q + vec2(1.7, 9.2) + t * 0.45),
-        fbm(p * 1.65 + 2.4 * q + vec2(8.3, 2.8) - t * 0.38)
+        fbm(p * 1.6 + 2.5 * q + vec2(1.7, 9.2) + t * 0.45),
+        fbm(p * 1.6 + 2.5 * q + vec2(8.3, 2.8) - t * 0.38)
       );
 
-      float f = fbm(p * 1.55 + 2.1 * r);
+      float f = fbm(p * 1.5 + 2.1 * r);
 
-      // Luminous silk ridge highlights
-      float ridge = pow(clamp(1.0 - abs(f - 0.52) * 3.1, 0.0, 1.0), 2.2);
-      float glow = smoothstep(0.28, 0.92, f);
+      float ridge = pow(clamp(1.0 - abs(f - 0.52) * 3.0, 0.0, 1.0), 2.0);
+      float glow = smoothstep(0.24, 0.92, f);
 
-      // Dark mode palette (dev.meta.ai obsidian + Meta blue + cyan + electric indigo)
-      vec3 darkBase = vec3(0.012, 0.016, 0.032);
-      vec3 metaBlue = vec3(0.02, 0.45, 0.98);
-      vec3 metaCyan = vec3(0.06, 0.78, 0.98);
-      vec3 metaIndigo = vec3(0.36, 0.28, 0.95);
-      vec3 darkCol = mix(darkBase, metaIndigo * 0.46, smoothstep(0.15, 0.75, q.x));
-      darkCol = mix(darkCol, metaBlue * 0.72, glow * 0.75);
-      darkCol += metaCyan * ridge * 0.42;
-      darkCol += vec3(0.45, 0.72, 1.0) * pointerPull * 0.45;
+      // Light / Pearl iridescent Meta AI palette (keeps dark typography super legible)
+      vec3 lightBase = vec3(0.968, 0.975, 0.992);
+      vec3 lightSky = vec3(0.66, 0.84, 1.00);
+      vec3 lightLav = vec3(0.79, 0.76, 0.99);
+      vec3 lightCyan = vec3(0.58, 0.92, 0.99);
 
-      // Subtle vignette for crisp center headline readability
-      float vignette = smoothstep(1.35, 0.25, length(uv - 0.5) * 1.15);
-      darkCol *= mix(0.48, 1.0, vignette);
+      vec3 col = mix(lightBase, lightLav, smoothstep(0.18, 0.85, q.y) * 0.55);
+      col = mix(col, lightSky, glow * 0.60);
+      col = mix(col, lightCyan, ridge * 0.52);
+      col = mix(col, vec3(0.74, 0.88, 1.0), pointerPull * 0.65);
 
-      // Pure Light mode palette (Apple pearl + airy Meta sky-blue + soft lavender)
-      vec3 lightBase = vec3(0.975, 0.980, 0.992);
-      vec3 lightSky = vec3(0.76, 0.89, 1.0);
-      vec3 lightLav = vec3(0.84, 0.82, 0.99);
-      vec3 lightCyan = vec3(0.72, 0.95, 0.99);
-      vec3 lightCol = mix(lightBase, lightLav, smoothstep(0.2, 0.85, q.y) * 0.48);
-      lightCol = mix(lightCol, lightSky, glow * 0.52);
-      lightCol = mix(lightCol, lightCyan, ridge * 0.45);
-
-      vec3 col = mix(darkCol, lightCol, u_light);
-
-      // Micro-dithering to eliminate color banding
+      // Micro-dithering to eliminate gradient banding
       float dither = (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * (1.0 / 255.0);
       col += dither;
 
@@ -179,14 +161,13 @@
   const uTime = gl.getUniformLocation(program, "u_time");
   const uMouse = gl.getUniformLocation(program, "u_mouse");
   const uScroll = gl.getUniformLocation(program, "u_scroll");
-  const uLight = gl.getUniformLocation(program, "u_light");
 
   let targetMouseX = 0.5;
   let targetMouseY = 0.5;
   let currentMouseX = 0.5;
   let currentMouseY = 0.5;
-  let currentLight = document.documentElement.getAttribute("data-theme") === "light" ? 1 : 0;
   let rafId = null;
+  let lightSectionVisible = true;
   const startTime = performance.now();
 
   function resize() {
@@ -213,11 +194,9 @@
   function renderFrame(now) {
     resize();
     const elapsed = (now - startTime) * 0.001;
-    const targetLight = document.documentElement.getAttribute("data-theme") === "light" ? 1 : 0;
 
     currentMouseX += (targetMouseX - currentMouseX) * 0.05;
     currentMouseY += (targetMouseY - currentMouseY) * 0.05;
-    currentLight += (targetLight - currentLight) * 0.08;
 
     const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     const scrollRatio = Math.min(Math.max((window.scrollY || 0) / maxScroll, 0), 1);
@@ -226,21 +205,51 @@
     gl.uniform1f(uTime, prefersReducedMotion ? 1.5 : elapsed);
     gl.uniform2f(uMouse, currentMouseX, currentMouseY);
     gl.uniform1f(uScroll, scrollRatio);
-    gl.uniform1f(uLight, currentLight);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    if (!prefersReducedMotion && !document.hidden) {
+    if (!prefersReducedMotion && !document.hidden && (lightSectionVisible || isThemeLight())) {
+      rafId = requestAnimationFrame(renderFrame);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function isThemeLight() {
+    return document.documentElement.getAttribute("data-theme") === "light";
+  }
+
+  function ensureRunning() {
+    if (!prefersReducedMotion && !document.hidden && (lightSectionVisible || isThemeLight()) && !rafId) {
       rafId = requestAnimationFrame(renderFrame);
     }
   }
 
-  // Re-render once when theme changes even in reduced-motion mode
+  // Only animate while a white/light section is near the viewport (or Pure Light mode is active)
+  if ("IntersectionObserver" in window) {
+    const visibleSet = new Set();
+    const lightObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleSet.add(entry.target);
+          } else {
+            visibleSet.delete(entry.target);
+          }
+        });
+        lightSectionVisible = visibleSet.size > 0;
+        ensureRunning();
+      },
+      { rootMargin: "220px 0px" }
+    );
+
+    document.querySelectorAll(".surface-light").forEach((sec) => {
+      lightObserver.observe(sec);
+    });
+  }
+
   const themeObserver = new MutationObserver(() => {
-    if (prefersReducedMotion) {
-      currentLight = document.documentElement.getAttribute("data-theme") === "light" ? 1 : 0;
-      renderFrame(performance.now());
-    }
+    ensureRunning();
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,
@@ -251,8 +260,8 @@
     if (document.hidden && rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
-    } else if (!document.hidden && !prefersReducedMotion && !rafId) {
-      rafId = requestAnimationFrame(renderFrame);
+    } else {
+      ensureRunning();
     }
   });
 

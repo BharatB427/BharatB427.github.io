@@ -147,34 +147,6 @@ main,
   color: var(--surface-text);
 }
 
-html.has-webgl-shader .surface-dark {
-  background: rgba(5, 7, 14, 0.72);
-}
-
-html.has-webgl-shader .hero-section.surface-dark {
-  background: radial-gradient(
-    ellipse 80% 70% at 50% 45%,
-    rgba(3, 5, 12, 0.18) 0%,
-    rgba(3, 5, 12, 0.56) 100%
-  );
-}
-
-html.has-webgl-shader[data-theme="light"] .surface-dark {
-  background: rgba(255, 255, 255, 0.68);
-}
-
-html.has-webgl-shader[data-theme="light"] .hero-section.surface-dark {
-  background: radial-gradient(
-    ellipse 80% 70% at 50% 45%,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(245, 245, 247, 0.52) 100%
-  );
-}
-
-html.has-webgl-shader .ambient-orb {
-  display: none;
-}
-
 .surface-light {
   --surface-bg: var(--bg-light);
   --surface-elevated: var(--bg-light-alt);
@@ -184,6 +156,29 @@ html.has-webgl-shader .ambient-orb {
   --surface-border: var(--border-light);
   background: var(--surface-bg);
   color: var(--surface-text);
+}
+
+/* Put the dev.meta.ai liquid shader animation behind white/light background sections */
+html.has-webgl-shader .surface-light {
+  background: rgba(245, 247, 252, 0.22);
+}
+
+html.has-webgl-shader .surface-light .bento-card:not(.bento-focus),
+html.has-webgl-shader .surface-light .timeline-card,
+html.has-webgl-shader .surface-light .skill-card,
+html.has-webgl-shader .surface-light .filter-pill:not(.is-active) {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* In Pure Light theme, also allow the shader veil behind previously-dark sections */
+html.has-webgl-shader[data-theme="light"] .surface-dark {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+html.has-webgl-shader[data-theme="light"] .surface-dark .ambient-orb {
+  display: none;
 }
 
 .container {
