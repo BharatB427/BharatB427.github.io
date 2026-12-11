@@ -25,21 +25,3 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000` in your browser.
-
-## Deploying to GitHub Pages
-
-### Option A: User Site (`https://BharatB427.github.io`)
-1. Create a public GitHub repository named **`BharatB427.github.io`**.
-2. Push this `portfolio` folder's contents to the `main` branch:
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial Apple-inspired portfolio"
-   git remote add origin https://github.com/BharatB427/BharatB427.github.io.git
-   git push -u origin main
-   ```
-3. In **Settings → Pages**, set **Source** to **GitHub Actions** (the included `.github/workflows/deploy.yml` handles deployment automatically).
-
-### Option B: Project Site (`https://BharatB427.github.io/portfolio/`)
-1. Create a public GitHub repository named **`portfolio`** and push to `main`.
-2. In **Settings → Pages**, set **Source** to **GitHub Actions**. Because all asset paths are relative (`./css/...`, `./js/...`), it works under subpaths with zero configuration.
