@@ -84,6 +84,25 @@ button {
   cursor: pointer;
 }
 
+/* ==========================================================================
+   GPU WebGL Liquid Shader Background (dev.meta.ai inspired)
+   ========================================================================== */
+.meta-shader-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
 /* Accessibility Skip Link */
 .skip-link {
   position: fixed;
@@ -126,6 +145,34 @@ button {
   --surface-border: var(--border-dark);
   background: var(--surface-bg);
   color: var(--surface-text);
+}
+
+html.has-webgl-shader .surface-dark {
+  background: rgba(5, 7, 14, 0.72);
+}
+
+html.has-webgl-shader .hero-section.surface-dark {
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    rgba(3, 5, 12, 0.18) 0%,
+    rgba(3, 5, 12, 0.56) 100%
+  );
+}
+
+html.has-webgl-shader[data-theme="light"] .surface-dark {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+html.has-webgl-shader[data-theme="light"] .hero-section.surface-dark {
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(245, 245, 247, 0.52) 100%
+  );
+}
+
+html.has-webgl-shader .ambient-orb {
+  display: none;
 }
 
 .surface-light {
