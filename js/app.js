@@ -1,0 +1,776 @@
+(function () {
+  "use strict";
+
+  const data = window.PORTFOLIO_DATA;
+  if (!data) return;
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ------------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------------ */
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  /* ------------------------------------------------------------------------
+     Theme Toggle ("pro" = Apple Space Black + Silver, "light" = Pure Light)
+     ------------------------------------------------------------------------ */
+  function initTheme() {
+    const toggle = document.getElementById("themeToggle");
+    const label = document.getElementById("themeLabel");
+    const root = document.documentElement;
+
+    function syncLabel(theme) {
+      const isLight = theme === "light";
+      if (label) label.textContent = isLight ? "Pro Dark" : "Light";
+      if (toggle) {
+        toggle.setAttribute(
+          "aria-label",
+          isLight ? "Switch to Apple Pro Dark mode" : "Switch to Pure Light mode"
+        );
+      }
+    }
+
+    syncLabel(root.getAttribute("data-theme") || "pro");
+
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        const current = root.getAttribute("data-theme") || "pro";
+        const next = current === "pro" ? "light" : "pro";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("portfolio-theme", next);
+        } catch (e) {}
+        syncLabel(next);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Mobile Navigation Drawer
+     ------------------------------------------------------------------------ */
+  function initMobileMenu() {
+    const btn = document.getElementById("menuToggle");
+    const drawer = document.getElementById("mobileDrawer");
+    if (!btn || !drawer) return;
+
+    function setOpen(open) {
+      btn.setAttribute("aria-expanded", String(open));
+      drawer.setAttribute("aria-hidden", String(!open));
+      drawer.classList.toggle("is-open", open);
+      document.body.style.overflow = open ? "hidden" : "";
+    }
+
+    btn.addEventListener("click", () => {
+      const isOpen = btn.getAttribute("aria-expanded") === "true";
+      setOpen(!isOpen);
+    });
+
+    drawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Hydrate Hero, Bento, Contact & Footer from PORTFOLIO_DATA
+     ------------------------------------------------------------------------ */
+  function hydrateStaticText() {
+    document.title = data.meta.siteTitle;
+    const navBrand = document.getElementById("navBrand");
+    if (navBrand) navBrand.textContent = data.meta.brandMark;
+
+    const badge = document.getElementById("availabilityBadge");
+    if (badge) badge.textContent = data.meta.availabilityBadge;
+
+    const eyebrow = document.getElementById("heroEyebrow");
+    const line1 = document.getElementById("heroLine1");
+    const line2 = document.getElementById("heroLine2");
+    const subtitle = document.getElementById("heroSubtitle");
+    const primaryCta = document.getElementById("heroPrimaryCta");
+    const secondaryCta = document.getElementById("heroSecondaryCta");
+    const navLinkedin = document.getElementById("navLinkedinCta");
+
+    if (eyebrow) eyebrow.textContent = data.hero.eyebrow;
+    if (line1) line1.textContent = data.hero.headlineLine1;
+    if (line2) line2.textContent = data.hero.headlineLine2;
+    if (subtitle) subtitle.textContent = data.hero.subheadline;
+    if (primaryCta) {
+      primaryCta.querySelector("span").textContent = data.hero.primaryCta.label;
+      primaryCta.setAttribute("href", data.hero.primaryCta.href);
+    }
+    if (secondaryCta) {
+      secondaryCta.querySelector("span").textContent = data.hero.secondaryCta.label;
+      secondaryCta.setAttribute("href", data.hero.secondaryCta.href);
+    }
+    if (navLinkedin && data.contact.linkedinUrl) {
+      navLinkedin.setAttribute("href", data.contact.linkedinUrl);
+    }
+
+    const factsContainer = document.getElementById("heroFacts");
+    if (factsContainer && Array.isArray(data.hero.quickFacts)) {
+      factsContainer.replaceChildren();
+      data.hero.quickFacts.forEach((fact) => {
+        const item = el("div", "fact-item");
+        item.appendChild(el("span", "fact-label", fact.label));
+        item.appendChild(el("span", "fact-value", fact.value));
+        factsContainer.appendChild(item);
+      });
+    }
+
+    // Contact & Footer
+    const contactEyebrow = document.getElementById("contactEyebrow");
+    const contactHeadline = document.getElementById("contactHeadline");
+    const contactSubheadline = document.getElementById("contactSubheadline");
+    const mailtoBtn = document.getElementById("mailtoBtn");
+    const contactLinkedin = document.getElementById("contactLinkedin");
+    const contactGithub = document.getElementById("contactGithub");
+    const footerYear = document.getElementById("footerYear");
+    const footerAuthor = document.getElementById("footerAuthor");
+    const footerLinkedin = document.getElementById("footerLinkedin");
+    const footerGithub = document.getElementById("footerGithub");
+
+    if (contactEyebrow) contactEyebrow.textContent = data.contact.eyebrow;
+    if (contactHeadline) contactHeadline.textContent = data.contact.headline;
+    if (contactSubheadline) contactSubheadline.textContent = data.contact.subheadline;
+    if (mailtoBtn) mailtoBtn.setAttribute("href", `mailto:${data.contact.email}`);
+    if (contactLinkedin) contactLinkedin.setAttribute("href", data.contact.linkedinUrl);
+    if (contactGithub) contactGithub.setAttribute("href", data.contact.githubUrl);
+    if (footerYear) footerYear.textContent = String(new Date().getFullYear());
+    if (footerAuthor) footerAuthor.textContent = data.meta.author;
+    if (footerLinkedin) footerLinkedin.setAttribute("href", data.contact.linkedinUrl);
+    if (footerGithub) footerGithub.setAttribute("href", data.contact.githubUrl);
+  }
+
+  /* ------------------------------------------------------------------------
+     Bento Overview Grid + Animated Counters
+     ------------------------------------------------------------------------ */
+  function renderBento() {
+    const heading = document.getElementById("bentoHeading");
+    const subheading = document.getElementById("bentoSubheading");
+    const grid = document.getElementById("bentoGrid");
+    if (!grid) return;
+
+    if (heading) heading.textContent = data.bento.heading;
+    if (subheading) subheading.textContent = data.bento.subheading;
+
+    grid.replaceChildren();
+
+    // About Card
+    const aboutCard = el("article", "bento-card bento-about spotlight-card reveal-up");
+    const aboutTop = el("div");
+    aboutTop.appendChild(el("p", "bento-kicker", "Profile Summary"));
+
+    const profileHeader = el("div", "bento-profile-header");
+    const avatarWrap = el("div", "bento-avatar");
+    if (data.meta.avatarUrl) {
+      const img = document.createElement("img");
+      img.src = data.meta.avatarUrl;
+      img.alt = data.meta.author;
+      img.loading = "lazy";
+      img.addEventListener("error", () => {
+        avatarWrap.textContent = data.meta.initials || "BB";
+      });
+      avatarWrap.appendChild(img);
+    } else {
+      avatarWrap.textContent = data.meta.initials || "BB";
+    }
+    profileHeader.appendChild(avatarWrap);
+
+    const profileText = el("div");
+    profileText.appendChild(el("h3", "", data.bento.aboutTitle));
+    profileText.appendChild(el("p", "bento-profile-role", "Paris, Île-de-France · 258 connections"));
+    profileHeader.appendChild(profileText);
+
+    aboutTop.appendChild(profileHeader);
+    aboutTop.appendChild(el("p", "", data.bento.aboutBody));
+    aboutCard.appendChild(aboutTop);
+
+    const metaRow = el("div", "bento-meta-row");
+    metaRow.appendChild(el("span", "pill-chip", "Verified LinkedIn Profile"));
+    metaRow.appendChild(el("span", "pill-chip", "Open to Work · Paris"));
+    aboutCard.appendChild(metaRow);
+    grid.appendChild(aboutCard);
+
+    // Focus Card (Space Black contrast block inside Light section)
+    const focusCard = el("article", "bento-card bento-focus spotlight-card reveal-up");
+    focusCard.appendChild(el("p", "bento-kicker", "Core Focus Areas"));
+    const focusHeading = el("h3", "", "Where I create leverage");
+    focusHeading.style.margin = "0";
+    focusHeading.style.fontSize = "1.4rem";
+    focusHeading.style.letterSpacing = "-0.025em";
+    focusCard.appendChild(focusHeading);
+
+    const list = el("ul", "focus-list");
+    data.bento.focusAreas.forEach((area) => {
+      const li = el("li");
+      li.appendChild(el("span", "focus-bullet"));
+      li.appendChild(document.createTextNode(area));
+      list.appendChild(li);
+    });
+    focusCard.appendChild(list);
+    grid.appendChild(focusCard);
+
+    // Stat Cards
+    data.bento.stats.forEach((stat) => {
+      const card = el("article", "bento-card bento-stat spotlight-card reveal-up");
+      const num = el("div", "stat-number", `0${stat.suffix || ""}`);
+      num.setAttribute("data-target", String(stat.value));
+      num.setAttribute("data-suffix", stat.suffix || "");
+      card.appendChild(num);
+      card.appendChild(el("div", "stat-label", stat.label));
+      card.appendChild(el("p", "stat-detail", stat.detail));
+      grid.appendChild(card);
+    });
+  }
+
+  function animateCounter(node) {
+    if (node.dataset.animated === "true") return;
+    node.dataset.animated = "true";
+
+    const target = Number(node.getAttribute("data-target") || 0);
+    const suffix = node.getAttribute("data-suffix") || "";
+
+    if (prefersReducedMotion || target <= 0) {
+      node.textContent = `${target}${suffix}`;
+      return;
+    }
+
+    const duration = 1100;
+    const start = performance.now();
+
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(target * eased);
+      node.textContent = `${current}${suffix}`;
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------------------------------------------------
+     Sticky Pillars Storytelling ("Craft")
+     ------------------------------------------------------------------------ */
+  function initPillars() {
+    const stepsContainer = document.getElementById("pillarsSteps");
+    const dotsContainer = document.getElementById("pillarDots");
+    const visualCard = document.getElementById("pillarVisualCard");
+    if (!stepsContainer || !visualCard || !Array.isArray(data.pillars)) return;
+
+    let activeIndex = 0;
+    let switchTimer = null;
+
+    stepsContainer.replaceChildren();
+    if (dotsContainer) dotsContainer.replaceChildren();
+
+    data.pillars.forEach((pillar, idx) => {
+      const step = el("article", `pillar-step${idx === 0 ? " is-active" : ""}`);
+      step.setAttribute("tabindex", "0");
+      step.setAttribute("data-index", String(idx));
+      step.appendChild(el("span", "pillar-tag", pillar.tag));
+      step.appendChild(el("h3", "", pillar.title));
+      step.appendChild(el("p", "", pillar.summary));
+      step.addEventListener("click", () => setActivePillar(idx));
+      step.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActivePillar(idx);
+        }
+      });
+      stepsContainer.appendChild(step);
+
+      if (dotsContainer) {
+        const dotBtn = el("button", `device-dot-btn${idx === 0 ? " is-active" : ""}`);
+        dotBtn.type = "button";
+        dotBtn.setAttribute("aria-label", `Show pillar ${idx + 1}: ${pillar.title}`);
+        dotBtn.addEventListener("click", () => setActivePillar(idx));
+        dotsContainer.appendChild(dotBtn);
+      }
+    });
+
+    function renderVisual(pillar) {
+      const tag = document.getElementById("pillarVisualTag");
+      const metric = document.getElementById("pillarVisualMetric");
+      const title = document.getElementById("pillarVisualTitle");
+      const caption = document.getElementById("pillarVisualCaption");
+      const list = document.getElementById("pillarVisualList");
+
+      if (tag) tag.textContent = pillar.tag;
+      if (metric) metric.textContent = pillar.visualMetric;
+      if (title) title.textContent = pillar.visualTitle;
+      if (caption) caption.textContent = pillar.visualCaption;
+      if (list) {
+        list.replaceChildren();
+        pillar.highlights.forEach((item) => {
+          list.appendChild(el("li", "", item));
+        });
+      }
+    }
+
+    function setActivePillar(index, immediate) {
+      if (index === activeIndex && !immediate) return;
+      activeIndex = index;
+
+      stepsContainer.querySelectorAll(".pillar-step").forEach((node, i) => {
+        node.classList.toggle("is-active", i === index);
+      });
+
+      if (dotsContainer) {
+        dotsContainer.querySelectorAll(".device-dot-btn").forEach((node, i) => {
+          node.classList.toggle("is-active", i === index);
+        });
+      }
+
+      const targetPillar = data.pillars[index];
+      if (!targetPillar) return;
+
+      if (immediate || prefersReducedMotion) {
+        renderVisual(targetPillar);
+        return;
+      }
+
+      visualCard.classList.add("is-switching");
+      window.clearTimeout(switchTimer);
+      switchTimer = window.setTimeout(() => {
+        renderVisual(targetPillar);
+        visualCard.classList.remove("is-switching");
+      }, 170);
+    }
+
+    renderVisual(data.pillars[0]);
+
+    // Scroll observer to auto-advance active pillar as user scrolls through steps
+    if ("IntersectionObserver" in window) {
+      const stepObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = Number(entry.target.getAttribute("data-index"));
+              if (!Number.isNaN(idx)) setActivePillar(idx);
+            }
+          });
+        },
+        { rootMargin: "-38% 0px -42% 0px", threshold: 0.1 }
+      );
+
+      stepsContainer.querySelectorAll(".pillar-step").forEach((step) => {
+        stepObserver.observe(step);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Experience / Education / Certifications Segmented Switcher
+     ------------------------------------------------------------------------ */
+  function initTimelineTabs() {
+    const stage = document.getElementById("timelineStage");
+    const buttons = document.querySelectorAll(".segment-btn");
+    const indicator = document.querySelector(".segment-indicator");
+    if (!stage || !buttons.length) return;
+
+    function renderTab(tab) {
+      stage.replaceChildren();
+
+      if (tab === "experience") {
+        data.experience.forEach((item) => {
+          const card = el("article", "timeline-card reveal-up is-visible");
+          const head = el("div", "timeline-head");
+          head.appendChild(el("h3", "timeline-role", item.role));
+          head.appendChild(el("span", "timeline-period", item.period));
+          card.appendChild(head);
+
+          card.appendChild(el("p", "timeline-org", `${item.company} · ${item.location}`));
+          card.appendChild(el("p", "timeline-summary", item.summary));
+
+          if (Array.isArray(item.bullets) && item.bullets.length) {
+            const ul = el("ul", "timeline-bullets");
+            item.bullets.forEach((b) => ul.appendChild(el("li", "", b)));
+            card.appendChild(ul);
+          }
+
+          if (Array.isArray(item.tags) && item.tags.length) {
+            const tags = el("div", "tag-row");
+            item.tags.forEach((t) => tags.appendChild(el("span", "tech-tag", t)));
+            card.appendChild(tags);
+          }
+
+          stage.appendChild(card);
+        });
+      } else if (tab === "education") {
+        data.education.forEach((edu) => {
+          const card = el("article", "timeline-card reveal-up is-visible");
+          const head = el("div", "timeline-head");
+          head.appendChild(el("h3", "timeline-role", edu.degree));
+          head.appendChild(el("span", "timeline-period", edu.period));
+          card.appendChild(head);
+          card.appendChild(el("p", "timeline-org", edu.institution));
+          card.appendChild(el("p", "timeline-summary", edu.details));
+          stage.appendChild(card);
+        });
+      } else if (tab === "certifications") {
+        data.certifications.forEach((cert) => {
+          const card = el("article", "timeline-card reveal-up is-visible");
+          const head = el("div", "timeline-head");
+          head.appendChild(el("h3", "timeline-role", cert.name));
+          head.appendChild(el("span", "timeline-period", cert.year));
+          card.appendChild(head);
+          card.appendChild(el("p", "timeline-org", cert.issuer));
+          if (cert.credentialUrl) {
+            const link = el("a", "project-more", "View credential on LinkedIn →");
+            link.href = cert.credentialUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            card.appendChild(link);
+          }
+          stage.appendChild(card);
+        });
+      }
+    }
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-selected", "true");
+        if (indicator) {
+          indicator.style.transform = `translateX(${idx * 100}%)`;
+        }
+        renderTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    renderTab("experience");
+  }
+
+  /* ------------------------------------------------------------------------
+     Projects Grid & Apple-style Detail Modal Sheet
+     ------------------------------------------------------------------------ */
+  function initProjects() {
+    const grid = document.getElementById("projectsGrid");
+    const modal = document.getElementById("projectModal");
+    const closeBtn = document.getElementById("modalClose");
+    if (!grid || !modal) return;
+
+    let lastFocused = null;
+
+    function openModal(project) {
+      lastFocused = document.activeElement;
+      const banner = document.getElementById("modalBanner");
+      const category = document.getElementById("modalCategory");
+      const title = document.getElementById("modalTitle");
+      const tagline = document.getElementById("modalTagline");
+      const problem = document.getElementById("modalProblem");
+      const solution = document.getElementById("modalSolution");
+      const impactList = document.getElementById("modalImpact");
+      const stackRow = document.getElementById("modalStack");
+      const linksRow = document.getElementById("modalLinks");
+
+      if (banner) banner.style.background = project.gradient;
+      if (category) category.textContent = `${project.category} · ${project.year}`;
+      if (title) title.textContent = project.title;
+      if (tagline) tagline.textContent = project.tagline;
+      if (problem) problem.textContent = project.problem;
+      if (solution) solution.textContent = project.solution;
+
+      if (impactList) {
+        impactList.replaceChildren();
+        project.impact.forEach((line) => impactList.appendChild(el("li", "", line)));
+      }
+
+      if (stackRow) {
+        stackRow.replaceChildren();
+        project.stack.forEach((tech) => stackRow.appendChild(el("span", "tech-tag", tech)));
+      }
+
+      if (linksRow) {
+        linksRow.replaceChildren();
+        if (project.githubUrl) {
+          const gh = el("a", "btn btn-primary", "View on GitHub");
+          gh.href = project.githubUrl;
+          gh.target = "_blank";
+          gh.rel = "noopener noreferrer";
+          linksRow.appendChild(gh);
+        }
+        if (project.liveUrl) {
+          const live = el("a", "btn btn-glass", "Live Demo");
+          live.href = project.liveUrl;
+          live.target = "_blank";
+          live.rel = "noopener noreferrer";
+          linksRow.appendChild(live);
+        }
+      }
+
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+      }
+    }
+
+    grid.replaceChildren();
+    data.projects.forEach((project) => {
+      const card = el("button", "project-card spotlight-card reveal-up");
+      card.type = "button";
+
+      const visual = el("div", "project-visual");
+      visual.style.background = project.gradient;
+
+      const top = el("div", "project-visual-top");
+      top.appendChild(el("span", "project-badge", project.category));
+      top.appendChild(el("span", "", project.year));
+      visual.appendChild(top);
+      card.appendChild(visual);
+
+      const body = el("div", "project-body");
+      body.appendChild(el("h3", "project-title", project.title));
+      body.appendChild(el("p", "project-tagline", project.tagline));
+
+      const stack = el("div", "tag-row");
+      project.stack.slice(0, 3).forEach((s) => stack.appendChild(el("span", "tech-tag", s)));
+      body.appendChild(stack);
+
+      body.appendChild(el("span", "project-more", "Inspect case study →"));
+      card.appendChild(body);
+
+      card.addEventListener("click", () => openModal(project));
+      grid.appendChild(card);
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Filterable Skills Matrix
+     ------------------------------------------------------------------------ */
+  function initSkills() {
+    const filtersEl = document.getElementById("skillFilters");
+    const gridEl = document.getElementById("skillsGrid");
+    if (!filtersEl || !gridEl) return;
+
+    const categories = ["All", ...new Set(data.skills.map((s) => s.category))];
+    let current = "All";
+
+    function renderGrid() {
+      gridEl.replaceChildren();
+      const filtered =
+        current === "All"
+          ? data.skills
+          : data.skills.filter((s) => s.category === current);
+
+      filtered.forEach((skill) => {
+        const card = el("article", "skill-card spotlight-card");
+        card.appendChild(el("span", "skill-category", skill.category));
+        card.appendChild(el("div", "skill-name", skill.name));
+        card.appendChild(el("span", "skill-level", skill.level));
+        gridEl.appendChild(card);
+      });
+
+      bindSpotlightCards();
+    }
+
+    filtersEl.replaceChildren();
+    categories.forEach((cat) => {
+      const btn = el("button", `filter-pill${cat === current ? " is-active" : ""}`, cat);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        current = cat;
+        filtersEl.querySelectorAll(".filter-pill").forEach((p) => {
+          p.classList.toggle("is-active", p.textContent === cat);
+        });
+        renderGrid();
+      });
+      filtersEl.appendChild(btn);
+    });
+
+    renderGrid();
+  }
+
+  /* ------------------------------------------------------------------------
+     Copy Email Action
+     ------------------------------------------------------------------------ */
+  function initCopyEmail() {
+    const btn = document.getElementById("copyEmailBtn");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      const email = data.contact.email;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(email);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = email;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        showToast(`Copied ${email}`);
+      } catch (e) {
+        showToast(email);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Spotlight Pointer Sheen
+     ------------------------------------------------------------------------ */
+  function bindSpotlightCards() {
+    if (prefersReducedMotion) return;
+    document.querySelectorAll(".spotlight-card").forEach((card) => {
+      if (card.dataset.spotlightBound === "true") return;
+      card.dataset.spotlightBound = "true";
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Scroll Choreography (Progress bar, Hero Parallax, Reveal Observers)
+     ------------------------------------------------------------------------ */
+  function initScrollEffects() {
+    const progressEl = document.getElementById("scrollProgress");
+    const heroStage = document.getElementById("heroStage");
+    const heroSection = document.getElementById("hero");
+    const orb1 = document.querySelector(".orb-1");
+    const orb2 = document.querySelector(".orb-2");
+
+    let ticking = false;
+
+    function updateScroll() {
+      ticking = false;
+      const scrollY = window.scrollY || window.pageYOffset;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${ratio})`;
+      }
+
+      if (!prefersReducedMotion && heroStage && heroSection) {
+        const heroHeight = heroSection.offsetHeight || window.innerHeight;
+        const heroProgress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
+        const translateY = heroProgress * 56;
+        const scale = 1 - heroProgress * 0.06;
+        const opacity = Math.max(1 - heroProgress * 1.15, 0);
+
+        heroStage.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+        heroStage.style.opacity = String(opacity);
+
+        if (orb1) orb1.style.transform = `translate3d(0, ${heroProgress * 90}px, 0)`;
+        if (orb2) orb2.style.transform = `translate3d(0, ${heroProgress * -70}px, 0)`;
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScroll);
+        }
+      },
+      { passive: true }
+    );
+    updateScroll();
+
+    // IntersectionObserver for reveal-up, stat counters, and active nav links
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              entry.target.querySelectorAll(".stat-number").forEach(animateCounter);
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+      );
+
+      document.querySelectorAll(".reveal-up").forEach((elNode) => {
+        revealObserver.observe(elNode);
+      });
+
+      // Active navigation section highlight
+      const navLinks = document.querySelectorAll(".nav-link");
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute("id");
+              navLinks.forEach((link) => {
+                link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
+              });
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -50% 0px" }
+      );
+
+      document.querySelectorAll("main section[id]").forEach((sec) => {
+        sectionObserver.observe(sec);
+      });
+    } else {
+      document.querySelectorAll(".reveal-up").forEach((node) => node.classList.add("is-visible"));
+      document.querySelectorAll(".stat-number").forEach(animateCounter);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------------ */
+  initTheme();
+  initMobileMenu();
+  hydrateStaticText();
+  renderBento();
+  initPillars();
+  initTimelineTabs();
+  initProjects();
+  initSkills();
+  initCopyEmail();
+  bindSpotlightCards();
+  initScrollEffects();
+})();
