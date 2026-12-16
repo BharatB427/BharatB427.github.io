@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07080d" />
+      <stop offset="55%" stop-color="#0d1220" />
+      <stop offset="100%" stop-color="#11192e" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.24" r="0.55">
+      <stop offset="0%" stop-color="#2997ff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#2997ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+    <line x1="0" y1="157" x2="1200" y2="157" />
+    <line x1="0" y1="315" x2="1200" y2="315" />
+    <line x1="0" y1="472" x2="1200" y2="472" />
+    <line x1="300" y1="0" x2="300" y2="630" />
+    <line x1="600" y1="0" x2="600" y2="630" />
+    <line x1="900" y1="0" x2="900" y2="630" />
+  </g>
+  <rect x="84" y="88" width="248" height="36" rx="18" fill="rgba(41,151,255,0.14)" stroke="rgba(41,151,255,0.4)" />
+  <circle cx="108" cy="106" r="5" fill="#30d158" />
+  <text x="124" y="111" fill="#f5f5f7" font-family="monospace" font-size="14" font-weight="600">PARIS · SENIOR JAVA DEV</text>
+  <text x="84" y="246" fill="#f5f5f7" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="700" letter-spacing="-2">Bharat Bahadur</text>
+  <text x="84" y="324" fill="#8fbfff" font-family="Georgia, serif" font-style="italic" font-size="52">Engineering clarity at scale.</text>
+  <text x="84" y="394" fill="#a1a1a6" font-family="system-ui, -apple-system, sans-serif" font-size="25">Java · Spring Boot · Angular · TypeScript · Jenkins CI/CD · Grafana</text>
+  <rect x="84" y="476" width="1032" height="1" fill="rgba(255,255,255,0.12)" />
+  <text x="84" y="528" fill="#86868b" font-family="monospace" font-size="18">bharatb427.github.io</text>
+  <text x="936" y="528" fill="#2997ff" font-family="monospace" font-size="18" font-weight="600">X-FAB · 4+ YEARS</text>
+</svg>

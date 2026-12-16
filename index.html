@@ -8,11 +8,12 @@
   <meta property="og:title" content="Bharat Bahadur — Portfolio" />
   <meta property="og:description" content="Senior Engineer Java Developer at X-FAB in Paris, France. Specializing in Java, Full-Stack Development, and CI/CD." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/og-card.svg" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -55,19 +56,50 @@
       <div class="nav-actions">
         <button
           type="button"
+          class="cmd-trigger"
+          id="cmdBtn"
+          aria-label="Open command palette (Ctrl+K or Cmd+K)"
+          title="Command Palette (⌘K / Ctrl+K)"
+        >
+          <span class="cmd-trigger-label">Search</span>
+          <kbd class="cmd-kbd">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="icon-toggle"
+          id="soundToggle"
+          aria-label="Mute tactile UI sound effects"
+          aria-pressed="true"
+          title="Toggle synthesized Web Audio UI feedback"
+        >
+          <svg class="sound-icon-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="sound-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          type="button"
           class="theme-toggle"
           id="themeToggle"
           aria-label="Switch to Pure Light mode"
           title="Toggle Apple Pro / Pure Light theme"
         >
           <span class="theme-icon theme-icon-sun" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
           </span>
           <span class="theme-icon theme-icon-moon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </span>
@@ -109,53 +141,89 @@
       <a href="#vibecoded" class="mobile-link">Labs</a>
       <a href="#skills" class="mobile-link">Skills</a>
       <a href="#contact" class="mobile-link">Contact</a>
+      <a href="https://www.linkedin.com/in/bharatb427/" target="_blank" rel="noopener noreferrer" class="mobile-link">LinkedIn ↗</a>
     </nav>
   </div>
 
   <main id="main">
-    <!-- 1. Space Black Hero with Scroll-Linked Parallax & Kinetic Typography -->
+    <!-- 1. Editorial Asymmetric Space Black Hero -->
     <section class="hero-section surface-dark" id="hero">
       <div class="hero-ambient" aria-hidden="true">
-        <div class="ambient-orb orb-1"></div>
-        <div class="ambient-orb orb-2"></div>
         <div class="ambient-grid"></div>
+        <div class="hero-radial-glow"></div>
       </div>
 
-      <div class="hero-stage" id="heroStage">
-        <div class="hero-pill reveal-hero" style="--delay: 0ms;">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="availabilityBadge">Open to impactful engineering roles</span>
+      <div class="container hero-layout">
+        <div class="hero-stage" id="heroStage">
+          <div class="hero-pill reveal-hero" style="--delay: 0ms;">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="availabilityBadge">Open to impactful engineering roles</span>
+          </div>
+
+          <p class="hero-eyebrow reveal-hero" style="--delay: 80ms;" id="heroEyebrow">
+            Software Engineer &amp; Product Builder
+          </p>
+
+          <h1 class="hero-title">
+            <span class="line-mask"><span class="line-inner reveal-hero" style="--delay: 140ms;" id="heroLine1">Engineering clarity.</span></span>
+            <span class="line-mask"><em class="line-inner hero-serif-accent reveal-hero" style="--delay: 220ms;" id="heroLine2">Designed to feel effortless.</em></span>
+          </h1>
+
+          <p class="hero-subtitle reveal-hero" style="--delay: 300ms;" id="heroSubtitle">
+            I build fast, resilient systems and intuitive interfaces—turning complex workflows into products people love to use.
+          </p>
+
+          <div class="hero-actions reveal-hero" style="--delay: 380ms;">
+            <a href="#projects" class="btn btn-primary" id="heroPrimaryCta">
+              <span>Explore Projects</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/bharatb427/" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="heroSecondaryCta">
+              <span>View LinkedIn</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7M7 7h10v10"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-ghost-mono" id="heroCmdShortcut">
+              <span>Quick Jump</span>
+              <kbd>⌘K</kbd>
+            </button>
+          </div>
+
+          <div class="hero-facts reveal-hero" style="--delay: 460ms;" id="heroFacts"></div>
         </div>
 
-        <p class="hero-eyebrow reveal-hero" style="--delay: 80ms;" id="heroEyebrow">
-          Software Engineer &amp; Product Builder
-        </p>
-
-        <h1 class="hero-title">
-          <span class="line-mask"><span class="line-inner reveal-hero" style="--delay: 140ms;" id="heroLine1">Engineering clarity.</span></span>
-          <span class="line-mask"><span class="line-inner hero-gradient-text reveal-hero" style="--delay: 220ms;" id="heroLine2">Designed to feel effortless.</span></span>
-        </h1>
-
-        <p class="hero-subtitle reveal-hero" style="--delay: 300ms;" id="heroSubtitle">
-          I build fast, resilient systems and intuitive interfaces—turning complex workflows into products people love to use.
-        </p>
-
-        <div class="hero-actions reveal-hero" style="--delay: 380ms;">
-          <a href="#projects" class="btn btn-primary" id="heroPrimaryCta">
-            <span>Explore Projects</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 5l7 7-7 7"/>
-            </svg>
-          </a>
-          <a href="https://www.linkedin.com/in/bharatb427/" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="heroSecondaryCta">
-            <span>View LinkedIn</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7M7 7h10v10"/>
-            </svg>
-          </a>
-        </div>
-
-        <div class="hero-facts reveal-hero" style="--delay: 460ms;" id="heroFacts"></div>
+        <!-- Editorial Live Engineering Telemetry Panel -->
+        <aside class="hero-telemetry-card reveal-hero" style="--delay: 280ms;" aria-label="Live engineering telemetry">
+          <div class="telemetry-header">
+            <span class="telemetry-label">SYS.TELEMETRY // PARIS</span>
+            <span class="telemetry-time" id="parisClock">--:-- CET</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-row">
+              <span class="telemetry-key">Current Role</span>
+              <span class="telemetry-val">Senior Engineer · X-FAB</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key">Primary Stack</span>
+              <span class="telemetry-val">Java · Spring Boot · Angular</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key">Delivery</span>
+              <span class="telemetry-val">Jenkins CI/CD · Grafana · SPC</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key">GitHub</span>
+              <span class="telemetry-val" id="heroGithubStat">@BharatB427</span>
+            </div>
+          </div>
+          <div class="telemetry-footer">
+            <span class="telemetry-badge">4+ YRS PROD</span>
+            <span class="telemetry-badge">ZERO-BUILD WEB</span>
+          </div>
+        </aside>
       </div>
 
       <a href="#overview" class="scroll-cue" aria-label="Scroll to overview">
@@ -205,6 +273,8 @@
                   <div class="device-metric" id="pillarVisualMetric">99.9%</div>
                   <h3 class="device-title" id="pillarVisualTitle">System Latency &amp; Reliability</h3>
                   <p class="device-caption" id="pillarVisualCaption"></p>
+                  <div class="pipeline-flow" id="pillarPipeline" aria-label="Interactive architecture pipeline"></div>
+                  <p class="pipeline-detail" id="pillarPipelineDetail"></p>
                   <ul class="device-list" id="pillarVisualList"></ul>
                 </div>
                 <div class="device-progress-dots" id="pillarDots" aria-label="Philosophy pillars"></div>
@@ -238,13 +308,19 @@
       </div>
     </section>
 
-    <!-- 5. Space Black Featured Projects + Interactive Detail Sheet -->
+    <!-- 5. Space Black Featured Projects + Live GitHub Telemetry -->
     <section class="section surface-dark" id="projects">
       <div class="container">
-        <div class="section-header reveal-up">
-          <p class="eyebrow">Selected Work</p>
-          <h2 class="section-title">Built to ship. Engineered to last.</h2>
-          <p class="section-subtitle">Click any project card to inspect its architecture, problem statement, and outcomes.</p>
+        <div class="section-header-row reveal-up">
+          <div class="section-header">
+            <p class="eyebrow">Selected Work</p>
+            <h2 class="section-title">Built to ship. Engineered to last.</h2>
+            <p class="section-subtitle">Click any project card to inspect its architecture, problem statement, and outcomes.</p>
+          </div>
+        </div>
+
+        <div class="github-telemetry-strip reveal-up" id="githubTelemetry" aria-live="polite">
+          <!-- Populated with live GitHub API data + cached fallback -->
         </div>
 
         <div class="projects-grid" id="projectsGrid">
@@ -253,7 +329,7 @@
       </div>
     </section>
 
-    <!-- 5b. Brief Vibecoded Projects Showcase -->
+    <!-- 5b. Interactive Vibecoded Labs Showcase -->
     <section class="section surface-dark vibecoded-section" id="vibecoded">
       <div class="container">
         <div class="section-header reveal-up">
@@ -300,6 +376,7 @@
               <span id="copyEmailLabel">Copy Email</span>
             </button>
             <a href="mailto:bharatbahadur97@gmail.com" class="btn btn-glass" id="mailtoBtn">Send Email</a>
+            <button type="button" class="btn btn-glass" id="printResumeBtn">Print / Save PDF</button>
             <a href="https://www.linkedin.com/in/bharatb427/" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contactLinkedin">LinkedIn</a>
             <a href="https://github.com/BharatB427" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contactGithub">GitHub</a>
           </div>
@@ -319,7 +396,7 @@
     </div>
   </footer>
 
-  <!-- Apple-style Project Detail Modal Sheet -->
+  <!-- Apple-style Project / Lab Detail Modal Sheet -->
   <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-sheet" id="modalSheet">
       <div class="modal-grabber" aria-hidden="true"></div>
@@ -355,11 +432,39 @@
     </div>
   </div>
 
+  <!-- Command Palette (⌘K / Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Command Palette" aria-hidden="true">
+    <div class="cmd-dialog">
+      <div class="cmd-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="text"
+          id="cmdInput"
+          class="cmd-input"
+          placeholder="Jump to section, project, lab, skill, or action..."
+          autocomplete="off"
+          aria-label="Search commands"
+        />
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmdResults" role="listbox"></div>
+      <div class="cmd-hint-bar">
+        <span>↑↓ Navigate</span>
+        <span>↵ Run</span>
+        <span>ESC Close</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./js/profile-data.js"></script>
   <script src="./js/shader-bg.js"></script>
+  <script src="./js/sound-fx.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

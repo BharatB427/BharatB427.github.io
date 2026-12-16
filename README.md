@@ -4,8 +4,10 @@ An Apple-inspired, zero-build static portfolio engineered for speed, clarity, an
 
 ## Highlights
 
-- **Apple Pro Dark & Light Modes**: Space Black hero and high-contrast alternating Silver/White sections by default, plus a frosted-glass theme switcher (`Pro Dark` / `Pure Light`) persisted in `localStorage`.
-- **Scroll Choreography & Motion**: Kinetic headline reveal, scroll-linked hero parallax, sticky philosophy showcase, animated Bento stat counters, pointer spotlight cards, and an interactive project detail sheet—respecting `prefers-reduced-motion`.
+- **Editorial Typography & Pro Dark / Light Modes**: Space Grotesk + Instrument Serif + JetBrains Mono pairing, Space Black editorial asymmetric hero with live Paris CET telemetry, and a frosted-glass theme switcher (`Pro Dark` / `Pure Light`) persisted in `localStorage`.
+- **Command Palette (`⌘K` / `Ctrl+K`) & Tactile Web Audio**: Keyboard-first navigation palette plus zero-dependency Web Audio micro-SFX (`js/sound-fx.js`) with a navbar mute toggle.
+- **Interactive Architecture & Live Telemetry**: Interactive CI/CD pipeline nodes in the sticky Craft card, clickable Vibecoded Labs case-study sheets, live GitHub repository telemetry strip, and ATS-friendly `@media print` resume output.
+- **Visual Quality Gate**: Run `python scripts/gate.py` to validate asset links, anti-slop rules, and headless Desktop/Mobile DOM hydration before pushing.
 - **Single-File Content Management**: All bio, experience, education, certifications, projects, skills, and links live in [`js/profile-data.js`](./js/profile-data.js).
 - **Zero Build Dependencies**: Pure HTML5, modern CSS3, and vanilla JavaScript—works directly over `file://`, Python's `http.server`, or GitHub Pages.
 

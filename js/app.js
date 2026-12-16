@@ -16,6 +16,14 @@
     return node;
   }
 
+  function sfx(name) {
+    try {
+      if (window.PortfolioSFX && typeof window.PortfolioSFX[name] === "function") {
+        window.PortfolioSFX[name]();
+      }
+    } catch (e) {}
+  }
+
   function showToast(message) {
     const toast = document.getElementById("toast");
     if (!toast) return;
@@ -25,6 +33,62 @@
     showToast._timer = window.setTimeout(() => {
       toast.classList.remove("is-visible");
     }, 2400);
+  }
+
+  /* ------------------------------------------------------------------------
+     Sound Toggle (Web Audio Micro-SFX)
+     ------------------------------------------------------------------------ */
+  function initSoundToggle() {
+    const btn = document.getElementById("soundToggle");
+    if (!btn) return;
+
+    function sync() {
+      const active = window.PortfolioSFX ? window.PortfolioSFX.isEnabled() : false;
+      btn.classList.toggle("is-muted", !active);
+      btn.setAttribute("aria-pressed", String(active));
+      btn.setAttribute("aria-label", active ? "Mute tactile UI sound effects" : "Enable tactile UI sound effects");
+    }
+
+    sync();
+    btn.addEventListener("click", () => {
+      if (window.PortfolioSFX) {
+        const next = window.PortfolioSFX.toggle();
+        sync();
+        showToast(next ? "Tactile UI audio enabled" : "Tactile UI audio muted");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Paris CET Live Clock & Print Resume
+     ------------------------------------------------------------------------ */
+  function initParisClock() {
+    const clockEl = document.getElementById("parisClock");
+    if (!clockEl) return;
+    function updateClock() {
+      try {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Paris",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        clockEl.textContent = `${fmt.format(new Date())} CET`;
+      } catch (e) {
+        clockEl.textContent = "Paris, FR";
+      }
+    }
+    updateClock();
+    window.setInterval(updateClock, 30000);
+  }
+
+  function initPrintResume() {
+    const btn = document.getElementById("printResumeBtn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      sfx("tick");
+      window.print();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -56,6 +120,7 @@
         try {
           localStorage.setItem("portfolio-theme", next);
         } catch (e) {}
+        sfx("tick");
         syncLabel(next);
       });
     }
@@ -328,12 +393,43 @@
       const metric = document.getElementById("pillarVisualMetric");
       const title = document.getElementById("pillarVisualTitle");
       const caption = document.getElementById("pillarVisualCaption");
+      const pipelineEl = document.getElementById("pillarPipeline");
+      const pipelineDetail = document.getElementById("pillarPipelineDetail");
       const list = document.getElementById("pillarVisualList");
 
       if (tag) tag.textContent = pillar.tag;
       if (metric) metric.textContent = pillar.visualMetric;
       if (title) title.textContent = pillar.visualTitle;
       if (caption) caption.textContent = pillar.visualCaption;
+
+      if (pipelineEl && Array.isArray(pillar.pipelineNodes)) {
+        pipelineEl.replaceChildren();
+        const activeSet = new Set(pillar.pipelineActive || [0]);
+        const firstActiveIdx = pillar.pipelineActive && pillar.pipelineActive.length ? pillar.pipelineActive[0] : 0;
+        if (pipelineDetail && pillar.pipelineNodes[firstActiveIdx]) {
+          pipelineDetail.textContent = `> ${pillar.pipelineNodes[firstActiveIdx].label}: ${pillar.pipelineNodes[firstActiveIdx].detail}`;
+        }
+        pillar.pipelineNodes.forEach((node, nIdx) => {
+          const btn = el("button", `pipeline-node${activeSet.has(nIdx) ? " is-highlighted" : ""}`);
+          btn.type = "button";
+          btn.appendChild(el("span", "pipeline-node-status", node.status));
+          btn.appendChild(el("span", "pipeline-node-label", node.label));
+          btn.addEventListener("click", () => {
+            sfx("tick");
+            pipelineEl.querySelectorAll(".pipeline-node").forEach((n, i) => {
+              n.classList.toggle("is-highlighted", i === nIdx);
+            });
+            if (pipelineDetail) {
+              pipelineDetail.textContent = `> ${node.label}: ${node.detail}`;
+            }
+          });
+          pipelineEl.appendChild(btn);
+        });
+      } else if (pipelineEl) {
+        pipelineEl.replaceChildren();
+        if (pipelineDetail) pipelineDetail.textContent = "";
+      }
+
       if (list) {
         list.replaceChildren();
         pillar.highlights.forEach((item) => {
@@ -479,6 +575,7 @@
 
     buttons.forEach((btn, idx) => {
       btn.addEventListener("click", () => {
+        sfx("tick");
         buttons.forEach((b) => {
           b.classList.remove("is-active");
           b.setAttribute("aria-selected", "false");
@@ -496,8 +593,81 @@
   }
 
   /* ------------------------------------------------------------------------
-     Projects Grid & Apple-style Detail Modal Sheet
+     Shared Project / Lab Modal Sheet + Projects Grid + GitHub Telemetry
      ------------------------------------------------------------------------ */
+  let openProjectModalGlobal = null;
+
+  function initGithubTelemetry() {
+    const strip = document.getElementById("githubTelemetry");
+    const heroGh = document.getElementById("heroGithubStat");
+    const username = (data.meta && data.meta.githubUsername) || "BharatB427";
+    if (!strip) return;
+
+    function renderStrip(repos, isLive) {
+      strip.replaceChildren();
+      const summary = el("div", "gh-summary");
+      summary.appendChild(
+        el("span", "gh-pill", isLive ? `LIVE GITHUB · @${username}` : `GITHUB · @${username}`)
+      );
+      if (Array.isArray(repos) && repos.length) {
+        const langs = [...new Set(repos.map((r) => r.language).filter(Boolean))].slice(0, 4);
+        summary.appendChild(
+          el("span", "", `${repos.length} active repos${langs.length ? " · " + langs.join(" / ") : ""}`)
+        );
+        if (heroGh) {
+          heroGh.textContent = `@${username} (${repos.length} repos)`;
+        }
+      } else {
+        summary.appendChild(el("span", "", "Enterprise Java, Full-Stack & AI Labs"));
+      }
+      strip.appendChild(summary);
+
+      if (Array.isArray(repos) && repos.length) {
+        const chips = el("div", "gh-repo-chips");
+        repos.slice(0, 3).forEach((repo) => {
+          const a = el("a", "gh-repo-chip", `${repo.name}${repo.language ? ` [${repo.language}]` : ""}`);
+          a.href = repo.html_url || `https://github.com/${username}`;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          chips.appendChild(a);
+        });
+        strip.appendChild(chips);
+      }
+    }
+
+    const CACHE_KEY = "portfolio-gh-cache-v1";
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Array.isArray(cached.repos) && Date.now() - cached.ts < 3600000) {
+        renderStrip(cached.repos, true);
+        return;
+      }
+    } catch (e) {}
+
+    renderStrip([], false);
+
+    if (typeof fetch === "function") {
+      fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`, {
+        headers: { Accept: "application/vnd.github+json" },
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((repos) => {
+          if (Array.isArray(repos) && repos.length) {
+            const slim = repos.map((r) => ({
+              name: r.name,
+              language: r.language,
+              html_url: r.html_url,
+            }));
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), repos: slim }));
+            } catch (e) {}
+            renderStrip(slim, true);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   function initProjects() {
     const grid = document.getElementById("projectsGrid");
     const modal = document.getElementById("projectModal");
@@ -507,6 +677,7 @@
     let lastFocused = null;
 
     function openModal(project) {
+      sfx("chime");
       lastFocused = document.activeElement;
       const banner = document.getElementById("modalBanner");
       const category = document.getElementById("modalCategory");
@@ -518,21 +689,21 @@
       const stackRow = document.getElementById("modalStack");
       const linksRow = document.getElementById("modalLinks");
 
-      if (banner) banner.style.background = project.gradient;
-      if (category) category.textContent = `${project.category} · ${project.year}`;
+      if (banner) banner.style.background = project.gradient || "linear-gradient(135deg, #0a84ff 0%, #5e5ce6 100%)";
+      if (category) category.textContent = `${project.category || project.tag || "Project"} · ${project.year || "2026"}`;
       if (title) title.textContent = project.title;
-      if (tagline) tagline.textContent = project.tagline;
-      if (problem) problem.textContent = project.problem;
-      if (solution) solution.textContent = project.solution;
+      if (tagline) tagline.textContent = project.tagline || project.summary || "";
+      if (problem) problem.textContent = project.problem || "";
+      if (solution) solution.textContent = project.solution || "";
 
       if (impactList) {
         impactList.replaceChildren();
-        project.impact.forEach((line) => impactList.appendChild(el("li", "", line)));
+        (project.impact || []).forEach((line) => impactList.appendChild(el("li", "", line)));
       }
 
       if (stackRow) {
         stackRow.replaceChildren();
-        project.stack.forEach((tech) => stackRow.appendChild(el("span", "tech-tag", tech)));
+        (project.stack || []).forEach((tech) => stackRow.appendChild(el("span", "tech-tag", tech)));
       }
 
       if (linksRow) {
@@ -559,7 +730,10 @@
       if (closeBtn) closeBtn.focus();
     }
 
+    openProjectModalGlobal = openModal;
+
     function closeModal() {
+      sfx("dismiss");
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
@@ -710,7 +884,8 @@
 
     grid.replaceChildren();
     data.vibecoded.items.forEach((item) => {
-      const card = el("article", "vibecoded-card spotlight-card reveal-up");
+      const card = el("button", "vibecoded-card spotlight-card reveal-up");
+      card.type = "button";
 
       const top = el("div", "vibecoded-top");
       top.appendChild(el("span", "vibecoded-tag", item.tag));
@@ -725,6 +900,13 @@
         item.stack.forEach((tech) => tags.appendChild(el("span", "tech-tag", tech)));
         card.appendChild(tags);
       }
+
+      card.appendChild(el("span", "vibecoded-more", "Open architecture & outcomes →"));
+      card.addEventListener("click", () => {
+        if (openProjectModalGlobal) {
+          openProjectModalGlobal(item);
+        }
+      });
 
       grid.appendChild(card);
     });
@@ -764,6 +946,7 @@
       const btn = el("button", `filter-pill${cat === current ? " is-active" : ""}`, cat);
       btn.type = "button";
       btn.addEventListener("click", () => {
+        sfx("tick");
         current = cat;
         filtersEl.querySelectorAll(".filter-pill").forEach((p) => {
           p.classList.toggle("is-active", p.textContent === cat);
@@ -797,9 +980,146 @@
           document.execCommand("copy");
           document.body.removeChild(temp);
         }
+        sfx("success");
         showToast(`Copied ${email}`);
       } catch (e) {
         showToast(email);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Command Palette (⌘K / Ctrl+K)
+     ------------------------------------------------------------------------ */
+  function initCommandPalette() {
+    const backdrop = document.getElementById("cmdPalette");
+    const input = document.getElementById("cmdInput");
+    const resultsEl = document.getElementById("cmdResults");
+    const triggerBtn = document.getElementById("cmdBtn");
+    const heroTrigger = document.getElementById("heroCmdShortcut");
+    if (!backdrop || !input || !resultsEl) return;
+
+    let selectedIdx = 0;
+    let filtered = [];
+
+    function buildCommands() {
+      const items = [
+        { label: "Jump to Overview", meta: "Section", run: () => document.getElementById("overview")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Jump to Craft & Pipeline", meta: "Section", run: () => document.getElementById("pillars")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Jump to Experience & Education", meta: "Section", run: () => document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Jump to Projects", meta: "Section", run: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Jump to Vibecoded Labs", meta: "Section", run: () => document.getElementById("vibecoded")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Jump to Skills Matrix", meta: "Section", run: () => document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" }) },
+        { label: "Toggle Pro Dark / Pure Light Theme", meta: "Action", run: () => document.getElementById("themeToggle")?.click() },
+        { label: "Toggle Tactile UI Audio", meta: "Action", run: () => document.getElementById("soundToggle")?.click() },
+        { label: "Copy Email Address", meta: "Action", run: () => document.getElementById("copyEmailBtn")?.click() },
+        { label: "Print / Save PDF Resume", meta: "Action", run: () => window.print() },
+      ];
+
+      (data.projects || []).forEach((p) => {
+        items.push({
+          label: `Project: ${p.title}`,
+          meta: p.category,
+          run: () => openProjectModalGlobal && openProjectModalGlobal(p),
+        });
+      });
+
+      (data.vibecoded?.items || []).forEach((v) => {
+        items.push({
+          label: `Lab: ${v.title}`,
+          meta: v.tag,
+          run: () => openProjectModalGlobal && openProjectModalGlobal(v),
+        });
+      });
+
+      return items;
+    }
+
+    function renderResults() {
+      resultsEl.replaceChildren();
+      if (!filtered.length) {
+        resultsEl.appendChild(el("div", "cmd-empty", "No matching commands or projects."));
+        return;
+      }
+      if (selectedIdx >= filtered.length) selectedIdx = 0;
+      if (selectedIdx < 0) selectedIdx = filtered.length - 1;
+
+      filtered.forEach((cmd, idx) => {
+        const row = el("button", `cmd-item${idx === selectedIdx ? " is-selected" : ""}`);
+        row.type = "button";
+        row.setAttribute("role", "option");
+        row.appendChild(el("span", "", cmd.label));
+        row.appendChild(el("span", "cmd-item-meta", cmd.meta));
+        row.addEventListener("click", () => {
+          close();
+          sfx("tick");
+          cmd.run();
+        });
+        resultsEl.appendChild(row);
+      });
+    }
+
+    function filterCommands() {
+      const q = input.value.trim().toLowerCase();
+      const all = buildCommands();
+      filtered = q
+        ? all.filter((c) => c.label.toLowerCase().includes(q) || c.meta.toLowerCase().includes(q))
+        : all.slice(0, 8);
+      selectedIdx = 0;
+      renderResults();
+    }
+
+    function open() {
+      sfx("chime");
+      input.value = "";
+      filterCommands();
+      backdrop.classList.add("is-open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      window.setTimeout(() => input.focus(), 20);
+    }
+
+    function close() {
+      backdrop.classList.remove("is-open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    if (triggerBtn) triggerBtn.addEventListener("click", open);
+    if (heroTrigger) heroTrigger.addEventListener("click", open);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
+    input.addEventListener("input", filterCommands);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % Math.max(filtered.length, 1);
+        renderResults();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + Math.max(filtered.length, 1)) % Math.max(filtered.length, 1);
+        renderResults();
+      } else if (e.key === "Enter" && filtered[selectedIdx]) {
+        e.preventDefault();
+        const chosen = filtered[selectedIdx];
+        close();
+        sfx("tick");
+        chosen.run();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.classList.contains("is-open")) {
+          close();
+        } else {
+          open();
+        }
       }
     });
   }
@@ -827,8 +1147,6 @@
     const progressEl = document.getElementById("scrollProgress");
     const heroStage = document.getElementById("heroStage");
     const heroSection = document.getElementById("hero");
-    const orb1 = document.querySelector(".orb-1");
-    const orb2 = document.querySelector(".orb-2");
 
     let ticking = false;
 
@@ -845,15 +1163,11 @@
       if (!prefersReducedMotion && heroStage && heroSection) {
         const heroHeight = heroSection.offsetHeight || window.innerHeight;
         const heroProgress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
-        const translateY = heroProgress * 56;
-        const scale = 1 - heroProgress * 0.06;
+        const translateY = heroProgress * 44;
         const opacity = Math.max(1 - heroProgress * 1.15, 0);
 
-        heroStage.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+        heroStage.style.transform = `translate3d(0, ${translateY}px, 0)`;
         heroStage.style.opacity = String(opacity);
-
-        if (orb1) orb1.style.transform = `translate3d(0, ${heroProgress * 90}px, 0)`;
-        if (orb2) orb2.style.transform = `translate3d(0, ${heroProgress * -70}px, 0)`;
       }
     }
 
@@ -942,15 +1256,28 @@
      Boot
      ------------------------------------------------------------------------ */
   initTheme();
+  initSoundToggle();
+  initParisClock();
+  initPrintResume();
   initMobileMenu();
   hydrateStaticText();
   renderBento();
   initPillars();
   initTimelineTabs();
   initProjects();
+  initGithubTelemetry();
   initVibecoded();
   initSkills();
   initCopyEmail();
+  initCommandPalette();
   bindSpotlightCards();
   initScrollEffects();
+
+  function updateOverflowCheck() {
+    document.documentElement.dataset.overflowX = String(
+      document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+  }
+  updateOverflowCheck();
+  window.addEventListener("resize", updateOverflowCheck, { passive: true });
 })();

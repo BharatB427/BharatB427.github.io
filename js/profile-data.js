@@ -12,6 +12,7 @@ window.PORTFOLIO_DATA = {
     author: "Bharat Bahadur",
     brandMark: "Bharat Bahadur",
     availabilityBadge: "Open to work · Paris (On-site · Hybrid)",
+    githubUsername: "BharatB427",
     avatarUrl:
       "https://media.licdn.com/dms/image/v2/D4E03AQFLdnc1QL6bng/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1672779339704?e=1798675200&v=beta&t=kBssgWGjES5U7YyoNRELqj5YXrv_ersBcsmIPVupZh4",
     initials: "BB",
@@ -51,10 +52,17 @@ window.PORTFOLIO_DATA = {
       visualTitle: "Production Continuity",
       visualMetric: "4+ yrs",
       visualCaption: "Progressive ownership at X-FAB from Intern to Senior Engineer",
-      highlights: [
+    highlights: [
         "Java, Spring Boot & Spring Framework services",
         "SQL data modeling & Postman API contracts",
         "Built for high-precision manufacturing & SPC",
+      ],
+      pipelineActive: [0, 1],
+      pipelineNodes: [
+        { label: "Spring Boot", status: "ACTIVE", detail: "Domain services & REST APIs" },
+        { label: "SQL + Contracts", status: "VERIFIED", detail: "Schema integrity & Postman specs" },
+        { label: "Jenkins CI", status: "READY", detail: "Automated build gates" },
+        { label: "Grafana", status: "LIVE", detail: "Production telemetry" },
       ],
     },
     {
@@ -71,6 +79,13 @@ window.PORTFOLIO_DATA = {
         "Grafana observability & Statistical Process Control",
         "Automated Software Validation environments",
       ],
+      pipelineActive: [2, 3],
+      pipelineNodes: [
+        { label: "Java Suite", status: "PASS", detail: "Automated validation checks" },
+        { label: "SPC Gates", status: "IN SPEC", detail: "Statistical process thresholds" },
+        { label: "Jenkins CI", status: "RUNNING", detail: "Zero-touch release pipelines" },
+        { label: "Grafana", status: "OBSERVED", detail: "Real-time latency & error alerts" },
+      ],
     },
     {
       id: "craft",
@@ -85,6 +100,13 @@ window.PORTFOLIO_DATA = {
         "Angular, AngularJS, TypeScript & HTML5/CSS",
         "Cross-functional communication & leadership",
         "3 CS degrees across France and India",
+      ],
+      pipelineActive: [0, 3],
+      pipelineNodes: [
+        { label: "Angular / TS", status: "UI LAYER", detail: "Typed reactive interfaces" },
+        { label: "Spring API", status: "SYNCED", detail: "Versioned backend endpoints" },
+        { label: "CI Validation", status: "GREEN", detail: "End-to-end test confidence" },
+        { label: "End Users", status: "DELIVERED", detail: "Fast, clear manufacturing workflows" },
       ],
     },
   ],
@@ -307,36 +329,80 @@ window.PORTFOLIO_DATA = {
     subheading: "Quick, high-leverage tools and experiments shipped in brief.",
     items: [
       {
+        id: "lab-agent-tollbooth",
         title: "AgentTollbooth",
         tag: "AI Agent Oracle",
         year: "2026",
         summary:
           "Token-optimized FastAPI & MCP micro-data suite for AI agents—LLM JSON repair, prompt guardrail scans, and tech-stack fingerprinting.",
         stack: ["Python", "FastAPI", "MCP"],
+        gradient: "linear-gradient(135deg, #0a84ff 0%, #30d158 100%)",
+        problem:
+          "AI coding agents frequently waste context tokens on broken JSON responses, unvalidated prompts, and repetitive project fingerprinting.",
+        solution:
+          "Built a compact FastAPI and Model Context Protocol (MCP) utility server exposing deterministic JSON repair, guardrail validation, and stack detection endpoints.",
+        impact: [
+          "Repairs malformed LLM JSON outputs deterministically without another model call",
+          "Provides fast MCP tool endpoints for agent workflows",
+        ],
+        githubUrl: "https://github.com/BharatB427",
       },
       {
+        id: "lab-etf-analyzer",
         title: "ETF Analyzer",
         tag: "Market Automation",
         year: "2026",
         summary:
           "Automated daily analyzer scoring 27 major ETFs across momentum, RSI, and moving averages with morning HTML email scorecards.",
         stack: ["Python", "Multi-Factor", "Automation"],
+        gradient: "linear-gradient(135deg, #5e5ce6 0%, #0a84ff 100%)",
+        problem:
+          "Tracking cross-asset momentum, RSI regimes, and trend signals manually across dozens of ETFs is slow and inconsistent.",
+        solution:
+          "Automated a scheduled multi-factor scoring pipeline across 27 ETFs that computes technical indicators and dispatches clean HTML scorecards.",
+        impact: [
+          "Scores 27 major ETFs automatically every market day",
+          "Delivers mobile-readable HTML summary scorecards",
+        ],
+        githubUrl: "https://github.com/BharatB427",
       },
       {
+        id: "lab-viral-shorts",
         title: "Viral Shorts Generator",
         tag: "Video Pipeline",
         year: "2026",
         summary:
           "Automated short-form video pipeline pairing Gemini scripts, Edge-TTS narration, word-synced subtitles, and YouTube Data API uploads.",
-        stack: ["Python", "Gemini", "Edge-TTS"],
+        stack: ["Python", "Gemini", "Edge-TTS", "FFmpeg"],
+        gradient: "linear-gradient(135deg, #ff9f0a 0%, #ff375f 100%)",
+        problem:
+          "Producing vertical short-form videos end-to-end—script, narration, captions, thumbnails, B-roll, and upload—normally takes hours per clip.",
+        solution:
+          "Engineered an automated Python + FFmpeg pipeline with Gemini scripting, word-level karaoke ASS captions, custom thumbnails, and GitHub Actions scheduling.",
+        impact: [
+          "Automates script, voiceover, B-roll, HUD animations, thumbnails, and YouTube upload",
+          "Enforces strict zero-reuse topic and media tracking across runs",
+        ],
+        githubUrl: "https://github.com/BharatB427",
       },
       {
-        title: "Apple-Style Portfolio",
+        id: "lab-portfolio",
+        title: "Editorial WebGL Portfolio",
         tag: "Web & WebGL",
         year: "2026",
         summary:
-          "Zero-build GitHub Pages portfolio featuring scroll choreography, frosted glass UI, and a custom GLSL liquid silk shader.",
-        stack: ["HTML / CSS", "Vanilla JS", "WebGL"],
+          "Zero-build GitHub Pages portfolio featuring editorial typography, WebGL liquid shader, Web Audio micro-SFX, and a ⌘K command palette.",
+        stack: ["HTML / CSS", "Vanilla JS", "WebGL", "Web Audio"],
+        gradient: "linear-gradient(135deg, #32ade6 0%, #5e5ce6 100%)",
+        problem:
+          "Static developer portfolios often ship heavy JS frameworks or generic AI templates with sluggish loads and no keyboard ergonomics.",
+        solution:
+          "Crafted a zero-build static site with custom GLSL shader visuals, synthesized Web Audio feedback, live GitHub telemetry, and automated headless gate checks.",
+        impact: [
+          "Zero build dependencies—deploys straight to GitHub Pages",
+          "Full keyboard Command Palette (⌘K) and ATS-ready print stylesheet",
+        ],
+        githubUrl: "https://github.com/BharatB427/BharatB427.github.io",
       },
     ],
   },
